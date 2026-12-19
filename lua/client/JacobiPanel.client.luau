@@ -29,19 +29,14 @@ local function make(parent,class,name,x,y,w,h,bg,txt,fg,size)
     return o
 end
 local gold,mint,lilac="FFCA79","87EDDA","CBB1FF"
-local toggle=make(screen,"TextButton","Open",0,0,116,36,"191A30","Jacobi  ·  1",gold,14)
-toggle.AnchorPoint=Vector2.new(1,0)
-toggle.Position=UDim2.new(1,-8,0,6)
+local toggle=make(screen,"TextButton","Open",0,0,116,44,"191A30","Jacobi  ·  1",gold,14)
+toggle.AnchorPoint=Vector2.new(.5,0)
+toggle.Position=UDim2.new(.5,0,0,6)
 local panel=make(screen,"Frame","Panel",0,0,390,466,"141525")
 panel.AnchorPoint=Vector2.new(.5,.5)
 panel.Position=UDim2.fromScale(.5,.5)
 panel.Visible=false
 local scale=Instance.new("UIScale",panel)
-local function resize()
-    scale.Scale=math.clamp(math.min((screen.AbsoluteSize.X-12)/390,(screen.AbsoluteSize.Y-12)/466),.1,1.2)
-end
-screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
-resize()
 local function label(name,y,text,color,size)
     local item=make(panel,"TextLabel",name,16,y,358,24,nil,text,color,size)
     item.TextXAlignment=Enum.TextXAlignment.Left
@@ -49,7 +44,7 @@ local function label(name,y,text,color,size)
 end
 label("Title",13,"HILBERT HOTEL   /   GA-009",gold,17)
 local close=make(panel,"TextButton","Close",338,8,40,36,"33344E","×",nil,24)
-local state=label("Status",43,"",mint,14)
+local state=label("Status",46,"",mint,14)
 local fields={}
 local function row(y,title,color,keys,names)
     make(panel,"TextLabel",title,10,y,118,36,nil,title,color,14)
@@ -76,6 +71,62 @@ local index=make(panel,"TextBox","Room",132,322,126,38,"282A43","0",mint)
 local older=make(panel,"TextButton","Older",266,322,108,38,"30314B","Older")
 local admit=make(panel,"TextButton","Admit",16,370,358,46,mint,"Admit to room 0","141525",17)
 local guide=label("Guide",424,"New entries shift older rooms up by one.",lilac,14)
+-- Keep the compact portrait layout and reflow short, wide viewports.
+local portrait={}
+for _,item in panel:GetChildren() do
+    if item:IsA("GuiObject") then
+        portrait[item]={item.Position,item.Size,item.TextSize}
+    end
+end
+local function place(item,x,y,w,h,font)
+    item.Position=UDim2.fromOffset(x,y)
+    item.Size=UDim2.fromOffset(w,h)
+    if font then item.TextSize=font end
+end
+local function resize()
+    local viewport=panel.Parent.AbsoluteSize
+    local wide=viewport.X>viewport.Y and viewport.Y<480
+    local w,h=390,466
+    if wide then
+        w,h=600,268
+        place(panel.Title,12,5,276,22,15)
+        place(state,12,27,287,22,13)
+        place(close,544,6,48,48)
+        place(guide,310,8,230,40,12)
+        guide.TextWrapped=true
+        local function inputs(title,y,keys)
+            place(panel[title],6,y,92,48,12)
+            local step=200/#keys
+            for i,key in keys do
+                local left=98+(i-1)*step
+                place(panel[key.."Label"],left,y,16,48,13)
+                place(fields[key],left+16,y,step-19,48,14)
+            end
+        end
+        inputs("A   Mandelbrot",54,{"a","b"})
+        inputs("B   Julia",108,{"u","v"})
+        inputs("C   Josephson",162,{"n","t","offset"})
+        place(pins,310,55,282,24,13)
+        for i,k in {"rho","lambda","center"} do
+            place(vectors[k],310,58+i*24,282,24,14)
+        end
+        place(newer,308,162,92,48)
+        place(index,405,162,88,48)
+        place(older,498,162,94,48)
+        place(admit,8,215,584,48)
+    else
+        guide.TextWrapped=false
+        for item,v in portrait do
+            item.Position,item.Size,item.TextSize=v[1],v[2],v[3]
+        end
+        -- Keep the title clear of the close button.
+        panel.Title.Size=UDim2.fromOffset(316,24)
+    end
+    panel.Size=UDim2.fromOffset(w,h)
+    scale.Scale=math.clamp(math.min((viewport.X-10)/w,(viewport.Y-10)/h),.1,1.2)
+end
+screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+resize()
 local current,loading=0,false
 local function draft()
     local d={}
