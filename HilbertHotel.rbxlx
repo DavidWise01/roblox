@@ -242,6 +242,25 @@ return table.freeze(Route)
         <Properties>
           <string name="Name">HotelHUD</string>
           <string name="Source"><![CDATA[local player = game:GetService("Players").LocalPlayer
+
+-- Keep the three entrances in view on tall screens without taking over camera controls.
+local viewportChanged
+local function bindCamera()
+    if viewportChanged then viewportChanged:Disconnect() end
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    local function resize()
+        local size = camera.ViewportSize
+        if size.X < 2 or size.Y < 2 then return end
+        local aspect = size.X / size.Y
+        local vertical = 2 * math.deg(math.atan(0.64 / aspect))
+        camera.FieldOfView = math.clamp(vertical, 70, 115)
+    end
+    viewportChanged = camera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
+    resize()
+end
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
+bindCamera()
 local screen = Instance.new("ScreenGui")
 screen.Name = "HotelTicket"
 screen.ResetOnSpawn = false
