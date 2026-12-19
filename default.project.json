@@ -1,0 +1,33 @@
+{
+  "name": "HilbertHotel",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": { "StreamingEnabled": false },
+      "LobbySpawn": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Neutral": true,
+          "Duration": 0,
+          "Size": [8, 1, 6],
+          "Position": [0, -0.5, 8],
+          "Transparency": 1,
+          "CanCollide": false
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Hotel": { "$path": "lua/server" }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "HotelHUD": { "$path": "lua/client/HotelHUD.client.luau" }
+      }
+    }
+  }
+}

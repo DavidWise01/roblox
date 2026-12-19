@@ -1,0 +1,309 @@
+<roblox version="4">
+  <Item class="ServerScriptService" referent="0">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="1">
+      <Properties>
+        <string name="Name">Hotel</string>
+      </Properties>
+      <Item class="Script" referent="2">
+        <Properties>
+          <string name="Name">Hotel</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[local Players = game:GetService("Players")
+local Route = require(script.Parent.Route)
+local buildRooms = require(script.Parent.Rooms)
+local rooms = buildRooms({
+    Instance = Instance, Color3 = Color3, CFrame = CFrame,
+    Vector2 = Vector2, Vector3 = Vector3, UDim2 = UDim2, Enum = Enum,
+}, workspace, Route)
+
+local guests = {}
+local function show(player, state)
+    player:SetAttribute("HotelStatus", "ROOM 0"..state.room.."     /     CHECKOUTS "..state.wins)
+    player:SetAttribute("HotelClue", Route.message(state))
+end
+
+local function join(player)
+    if guests[player] then return end
+    local guest = { state = Route.new(), ready = 0 }
+    guests[player] = guest
+    local function place(character)
+        local root = character:WaitForChild("HumanoidRootPart", 10)
+        if root and player.Character == character and guests[player] == guest then
+            character:PivotTo(rooms[guest.state.room].arrival)
+        end
+    end
+    player.CharacterAdded:Connect(place)
+    show(player, guest.state)
+    if player.Character then task.spawn(place, player.Character) end
+end
+
+for roomId, room in rooms do
+    for key, door in room.doors do
+        door.prompt.Triggered:Connect(function(player)
+            local guest = guests[player]
+            local character = player.Character
+            local root = character and character:FindFirstChild("HumanoidRootPart")
+            local body = character and character:FindFirstChildOfClass("Humanoid")
+            if not guest or not root or not body or body.Health <= 0 then return end
+            if (root.Position - door.panel.CFrame.Position).Magnitude > 10 then return end
+            local now = os.clock()
+            if now < guest.ready then return end
+            local nextState, result = Route.choose(guest.state, roomId, key)
+            if result == "ignore" then return end
+            guest.ready = now + .45
+            guest.state = nextState
+            if result ~= "miss" then
+                root.AssemblyLinearVelocity = Vector3.zero
+                root.AssemblyAngularVelocity = Vector3.zero
+                character:PivotTo(rooms[nextState.room].arrival)
+            end
+            show(player, nextState)
+        end)
+    end
+end
+Players.PlayerRemoving:Connect(function(player) guests[player] = nil end)
+Players.PlayerAdded:Connect(join)
+for _, player in Players:GetPlayers() do join(player) end
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="3">
+        <Properties>
+          <string name="Name">Rooms</string>
+          <string name="Source"><![CDATA[-- Build the same rooms in Studio and in the offline place test.
+return function(api, parent, route)
+    local V, CF, C, U = api.Vector3, api.CFrame, api.Color3, api.UDim2
+    local E, new = api.Enum, api.Instance.new
+    local dark, brass = "191C30", "BD8953"
+    local rooms = {}
+    for depth = 0, route.length do
+        local model = new("Model")
+        model.Name = "Room"..depth
+        local origin = V.new(0, 0, -depth * 48)
+        local function part(name, size, offset, color, material)
+            local p = new("Part")
+            p.Name, p.Anchored, p.Size = name, true, size
+            p.CFrame = CF.new(origin + offset)
+            p.Color = C.fromHex(color)
+            p.Material = material or E.Material.SmoothPlastic
+            p.Parent = model
+            return p
+        end
+        local function sign(panel, text, color)
+            local gui = new("SurfaceGui")
+            gui.Face = E.NormalId.Back
+            gui.CanvasSize = api.Vector2.new(700, 116)
+            gui.LightInfluence = 0
+            local label = new("TextLabel")
+            label.Size = U.fromScale(1,1)
+            label.BackgroundTransparency = 1
+            label.Font = E.Font.GothamBold
+            label.TextColor3, label.TextScaled, label.Text = C.fromHex(color), true, text
+            label.Parent = gui
+            gui.Parent = panel
+        end
+        local accent = ({"F4CD81", "FFB960", "63E7CF", "BD9BFF"})[depth+1]
+        part("Marble", V.new(48,1,36), V.new(0,-0.5,0), "33374B", E.Material.Marble)
+        part("Ceiling", V.new(48,1,36), V.new(0,18.5,0), dark)
+        for _,side in {-1,1} do
+            part("Wall", V.new(1,18,36), V.new(24*side,9,0), dark)
+            part("Wall", V.new(48,18,1), V.new(0,9,18*side), dark)
+            for _,z in {-12,0,12} do
+                part("Pillar", V.new(1,18,1), V.new(23*side,9,z), brass, E.Material.Metal)
+            end
+            part("Inlay", V.new(.18,.03,34), V.new(4*side,.03,0), accent, E.Material.Neon)
+        end
+        local carpet = part("Runner", V.new(7.8,.04,34), V.new(0,.025,0), "562444", E.Material.Fabric)
+        carpet.CanCollide = false
+        local lamp = part("Chandelier",V.new(8,.4,5),V.new(0,16.8,0),accent,E.Material.Neon)
+        local light = new("PointLight")
+        light.Brightness, light.Range, light.Color = 2.4, 36, C.fromHex("FFE7C8")
+        light.Parent = lamp
+        local title = part("Marquee",V.new(24,2.7,.25),V.new(0,15,-17.2),dark)
+        sign(title, if depth == route.length then "03   /   THE MIRROR" else "HILBERT   /   0"..depth, accent)
+        local room = { arrival = CF.new(origin + V.new(0,3.5,8)), doors = {} }
+        for slot = 0, 2 do
+            -- Change the layout so guests learn identities, not left/right positions.
+            local order = (slot+depth)%3 + 1
+            local key = ("ABC"):sub(order,order)
+            local spec = route.doors[key]
+            local x = (slot-1)*14
+            local panel = part("Door"..key,V.new(8,10,.6),V.new(x,5,-16.8),"29253F")
+            for _,side in {-1,1} do
+                part("Trim",V.new(.25,10,.3),V.new(x+4*side,5,-16.36),spec.color,E.Material.Neon)
+            end
+            part("Lintel",V.new(8.3,.25,.3),V.new(x,10,-16.36),spec.color,E.Material.Neon)
+            local plaque = part("Plaque",V.new(10.8,1.7,.3),V.new(x,11.5,-16.8),dark)
+            sign(plaque,key.."  ·  "..spec.name,spec.color)
+            local inset = part("Axis",V.new(5,1.5,.15),V.new(x,7.8,-16.4),dark)
+            sign(inset,key.."   /   "..spec.axis,spec.color)
+            local glow = new("PointLight")
+            glow.Range, glow.Brightness, glow.Color = 11, 1.5, C.fromHex(spec.color)
+            glow.Parent = panel
+            local prompt = new("ProximityPrompt")
+            prompt.ObjectText = key.." · "..spec.name
+            prompt.ActionText = "Enter"
+            prompt.MaxActivationDistance = 8
+            prompt.HoldDuration = .15
+            prompt.RequiresLineOfSight = false
+            prompt.Parent = panel
+            room.doors[key] = { prompt = prompt, panel = panel }
+        end
+        model.Parent = parent
+        rooms[depth] = room
+    end
+    return rooms
+end
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="4">
+        <Properties>
+          <string name="Name">Route</string>
+          <string name="Source"><![CDATA[-- One run per guest. No Roblox services or shared mutable player state.
+local Route = {}
+Route.doors = table.freeze({
+    A = table.freeze({ name = "Mandelbrot", axis = "X", color = "FFB960" }),
+    B = table.freeze({ name = "Julia", axis = "Y", color = "63E7CF" }),
+    C = table.freeze({ name = "Josephson", axis = "Z", color = "BD9BFF" }),
+})
+Route.length = 3
+
+function Route.new()
+    return { room = 0, path = "", returning = false, misses = 0, wins = 0, ticket = "" }
+end
+
+function Route.choose(old, room, door)
+    if room ~= old.room or not Route.doors[door] then
+        return old, "ignore"
+    end
+    local s = table.clone(old)
+    if not old.returning then
+        s.path ..= door
+        s.room += 1
+        s.returning = s.room == Route.length
+        return s, if s.returning then "mirror" else "forward"
+    end
+    if door ~= old.path:sub(room, room) then
+        s.misses = math.min(2, s.misses + 1)
+        return s, "miss"
+    end
+    s.misses = 0
+    s.room -= 1
+    if s.room == 0 then
+        s.ticket = s.path
+        s.path = ""
+        s.wins += 1
+        s.returning = false
+        return s, "checkout"
+    end
+    return s, "back"
+end
+
+function Route.message(s)
+    if s.returning then
+        if s.misses >= 2 then
+            local key = s.path:sub(s.room, s.room)
+            return "Hint   ·   Take "..key.." / "..Route.doors[key].name
+        end
+        if s.misses == 1 then return "That door stayed shut. Try another." end
+        if s.room == Route.length then return "Mirror room. Repeat your route backwards." end
+        return "Retrace your steps. "..s.room.." to go."
+    end
+    if s.room > 0 then return "Remember "..s.path.."   ·   Choose another door." end
+    if s.ticket ~= "" then return "Checked out! "..s.ticket.." → "..s.ticket:reverse().."   ·   Pick a new route." end
+    return "Choose three doors. Remember the order."
+end
+
+return table.freeze(Route)
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="5">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="6">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="7">
+        <Properties>
+          <string name="Name">HotelHUD</string>
+          <string name="Source"><![CDATA[local player = game:GetService("Players").LocalPlayer
+local screen = Instance.new("ScreenGui")
+screen.Name = "HotelTicket"
+screen.ResetOnSpawn = false
+screen.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+screen.Parent = player:WaitForChild("PlayerGui")
+
+local ticket = Instance.new("Frame")
+ticket.BackgroundColor3 = Color3.fromHex("141525")
+ticket.BackgroundTransparency = .08
+ticket.AnchorPoint = Vector2.new(.5,0)
+ticket.Position = UDim2.new(.5,0,0,6)
+ticket.Size = UDim2.new(.94,0,0,66)
+ticket.Parent = screen
+local size = Instance.new("UISizeConstraint")
+size.MaxSize = Vector2.new(480,66)
+size.Parent = ticket
+Instance.new("UICorner").Parent = ticket
+
+local function line(attr, top, height, fontSize, tint)
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.new(1,-20,0,height)
+    text.Position = UDim2.fromOffset(10,top)
+    text.BackgroundTransparency = 1
+    text.Font = Enum.Font.GothamBold
+    text.TextScaled = true
+    text.TextWrapped = true
+    text.TextColor3 = Color3.fromHex(tint)
+    local limit = Instance.new("UITextSizeConstraint")
+    limit.MaxTextSize = fontSize
+    limit.MinTextSize = 10
+    limit.Parent = text
+    text.Parent = ticket
+    local function refresh() text.Text = player:GetAttribute(attr) or "" end
+    player:GetAttributeChangedSignal(attr):Connect(refresh)
+    refresh()
+end
+line("HotelStatus",4,18,13,"F9CA79")
+line("HotelClue",23,38,18,"FFF7E5")
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="8">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="NeedsPivotMigration">false</bool>
+      <bool name="StreamingEnabled">false</bool>
+    </Properties>
+    <Item class="SpawnLocation" referent="9">
+      <Properties>
+        <string name="Name">LobbySpawn</string>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <int name="Duration">0</int>
+        <bool name="Neutral">true</bool>
+        <Vector3 name="Position">
+          <X>0</X>
+          <Y>-0.5</Y>
+          <Z>8</Z>
+        </Vector3>
+        <Vector3 name="size">
+          <X>8</X>
+          <Y>1</Y>
+          <Z>6</Z>
+        </Vector3>
+        <float name="Transparency">1</float>
+      </Properties>
+    </Item>
+  </Item>
+</roblox>
