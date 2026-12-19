@@ -6,9 +6,49 @@ Route.doors = table.freeze({
     C = table.freeze({ name = "Josephson", axis = "Z", color = "BD9BFF" }),
 })
 Route.length = 3
+Route.names = table.freeze({"RECEPTION", "ENDLESS STACKS", "NIGHT GARDEN", "MIRROR HALL"})
+local hints = {
+    "Ring the bell at reception.",
+    "Look for the open ledger.",
+    "Find the seed in the glowing flower.",
+    "Investigate the stopped clock.",
+}
+local notes = {
+    "Three stamps reveal the missing guest.",
+    "The last guest signed in tomorrow.",
+    "A tiny hotel glows inside the seed.",
+    "The hands point to your arrival.",
+}
 
 function Route.new()
-    return { room = 0, path = "", returning = false, misses = 0, wins = 0, ticket = "" }
+    return { room = 0, path = "", returning = false, misses = 0, wins = 0, ticket = "", stamps = 0, note = "" }
+end
+
+function Route.inspect(old, room)
+    if room ~= old.room then return old end
+    local s = table.clone(old)
+    if room > 0 then
+        s.stamps = bit32.bor(s.stamps, bit32.lshift(1, room-1))
+    end
+    s.note = notes[room+1]
+    return s
+end
+
+function Route.discovery(s)
+    if s.note ~= "" then return s.note end
+    if s.stamps == 7 then return "All stamps found. Check out for the secret." end
+    if s.room > 0 and bit32.btest(s.stamps, bit32.lshift(1,s.room-1)) then
+        return "Stamp collected here."
+    end
+    return hints[s.room+1]
+end
+
+function Route.stampCount(s)
+    local n = 0
+    for i = 0, Route.length-1 do
+        if bit32.btest(s.stamps, bit32.lshift(1,i)) then n += 1 end
+    end
+    return n
 end
 
 function Route.choose(old, room, door)
@@ -16,6 +56,7 @@ function Route.choose(old, room, door)
         return old, "ignore"
     end
     local s = table.clone(old)
+    s.note = ""
     if not old.returning then
         s.path ..= door
         s.room += 1
@@ -29,6 +70,8 @@ function Route.choose(old, room, door)
     s.misses = 0
     s.room -= 1
     if s.room == 0 then
+        s.note = if s.stamps == 7 then "Guest 000 was you. Welcome back, tomorrow." else "Find all 3 stamps for a secret checkout."
+        s.stamps = 0
         s.ticket = s.path
         s.path = ""
         s.wins += 1

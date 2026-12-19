@@ -1,13 +1,25 @@
 -- Build the same rooms in Studio and in the offline place test.
-return function(api, parent, route)
+return function(api, parent, route, decorate)
     local V, CF, C, U = api.Vector3, api.CFrame, api.Color3, api.UDim2
     local E, new = api.Enum, api.Instance.new
     local dark, brass = "191C30", "BD8953"
     local rooms = {}
     for depth = 0, route.length do
+        local origin = V.new(0, 0, -depth * 48)
+        local room = { arrival = CF.new(origin + V.new(0,3.5,8)), doors = {} }
+        rooms[depth] = room
+        local existing = parent:FindFirstChild("Room"..depth)
+        if existing then
+            -- The checked-in place already has the geometry. Only attach handlers.
+            room.exhibit = existing:FindFirstChild("Inspect", true).Parent
+            for key in route.doors do
+                local panel = existing:FindFirstChild("Door"..key)
+                room.doors[key] = { panel = panel, prompt = panel.ProximityPrompt }
+            end
+            continue
+        end
         local model = new("Model")
         model.Name = "Room"..depth
-        local origin = V.new(0, 0, -depth * 48)
         local function part(name, size, offset, color, material)
             local p = new("Part")
             p.Name, p.Anchored, p.Size = name, true, size
@@ -48,8 +60,7 @@ return function(api, parent, route)
         light.Brightness, light.Range, light.Color = 2.4, 36, C.fromHex("FFE7C8")
         light.Parent = lamp
         local title = part("Marquee",V.new(24,2.7,.25),V.new(0,15,-17.2),dark)
-        sign(title, if depth == route.length then "03   /   THE MIRROR" else "HILBERT   /   0"..depth, accent)
-        local room = { arrival = CF.new(origin + V.new(0,3.5,8)), doors = {} }
+        sign(title, "0"..depth.."   /   "..route.names[depth+1], accent)
         for slot = 0, 2 do
             -- Change the layout so guests learn identities, not left/right positions.
             local order = (slot+depth)%3 + 1
@@ -65,6 +76,8 @@ return function(api, parent, route)
             sign(plaque,key.."  ·  "..spec.name,spec.color)
             local inset = part("Axis",V.new(5,1.5,.15),V.new(x,7.8,-16.4),dark)
             sign(inset,key.."   /   "..spec.axis,spec.color)
+            part("Kickplate",V.new(7,.65,.16),V.new(x,.65,-16.42),brass,E.Material.Metal)
+            part("Handle",V.new(.26,2.1,.42),V.new(x+2.85,4.5,-16.27),brass,E.Material.Metal)
             local glow = new("PointLight")
             glow.Range, glow.Brightness, glow.Color = 11, 1.5, C.fromHex(spec.color)
             glow.Parent = panel
@@ -77,8 +90,8 @@ return function(api, parent, route)
             prompt.Parent = panel
             room.doors[key] = { prompt = prompt, panel = panel }
         end
+        room.exhibit = decorate(api, depth, part, sign, accent)
         model.Parent = parent
-        rooms[depth] = room
     end
     return rooms
 end

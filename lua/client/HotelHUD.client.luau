@@ -29,10 +29,10 @@ ticket.BackgroundColor3 = Color3.fromHex("141525")
 ticket.BackgroundTransparency = .08
 ticket.AnchorPoint = Vector2.new(.5,1)
 ticket.Position = UDim2.new(.5,0,1,-12)
-ticket.Size = UDim2.new(.94,0,0,66)
+ticket.Size = UDim2.new(.94,0,0,86)
 ticket.Parent = screen
 local size = Instance.new("UISizeConstraint")
-size.MaxSize = Vector2.new(480,66)
+size.MaxSize = Vector2.new(480,86)
 size.Parent = ticket
 Instance.new("UICorner").Parent = ticket
 
@@ -55,4 +55,18 @@ local function line(attr, top, height, fontSize, tint)
     refresh()
 end
 line("HotelStatus",4,18,13,"F9CA79")
-line("HotelClue",23,38,18,"FFF7E5")
+line("HotelClue",23,32,18,"FFF7E5")
+line("HotelFind",55,26,15,"91EBD5")
+
+-- Animate only noncolliding decorations. No server movement or shared quest state.
+local tween = game:GetService("TweenService")
+local hotel = workspace:WaitForChild("HilbertHotel")
+local function animate(p)
+    if p.Name ~= "Firefly" and p.Name ~= "FlyingPage" then return end
+    local period = 1.4 + math.abs(p.Position.X) % 1.3
+    local lift = if p.Name == "Firefly" then .78 else .42
+    tween:Create(p,TweenInfo.new(period,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),
+        {CFrame = p.CFrame + Vector3.new(0,lift,0)}):Play()
+end
+hotel.DescendantAdded:Connect(animate)
+for _, item in hotel:GetDescendants() do animate(item) end

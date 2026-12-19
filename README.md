@@ -4,6 +4,23 @@ A Roblox memory game. The hotel remembers every door you take. Can you find your
 
 [Lua folder](lua/) · [Game requirements](docs/requirements.md) · [Studio starter](HilbertHotel.rbxlx)
 
+## HH-002 · The missing guest
+
+![Reception, Endless Stacks, Night Garden and Mirror Hall](docs/rooms.jpg)
+
+*Blender preview of the saved place geometry. Studio lighting, materials and framing may vary.*
+
+Ring the brass bell at reception. Someone has checked in a day early, and the concierge is gone.
+
+| Room | What to look for |
+| --- | --- |
+| 00 · Reception | A bell on the desk across from a stack of suitcases |
+| 01 · Endless Stacks | Pages floating above an open guest ledger |
+| 02 · Night Garden | A luminous seed among the petals, beyond the fireflies |
+| 03 · Mirror Hall | A stopped clock under a wave of pendulums |
+
+Inspect the ledger, seed and clock in one round for a secret checkout message. You can pick up a missed stamp on the way back. Each guest has a personal ticket. Door choices determine the return puzzle, while the rooms follow the same sequence on every run.
+
 ## Try a round in your head
 
 You enter **A**, then **C**, then **B**. Room 03 is a mirror. The doors have traded places.
@@ -23,8 +40,8 @@ The prototype uses the three identities from [GEOMETRIA](https://davidwise01.git
 ## First playtest on a computer
 
 1. Download [HilbertHotel.rbxlx](https://raw.githubusercontent.com/DavidWise01/roblox/main/HilbertHotel.rbxlx) with the extension intact.
-2. Open the file in [Roblox Studio](https://create.roblox.com/docs/studio/setup) and press **Play (F5)**. The hotel is built when the server starts. An empty edit view is expected.
-3. Walk up to a door and use its interaction prompt. Follow the guest ticket at the top of the screen.
+2. Open the file in [Roblox Studio](https://create.roblox.com/docs/studio/setup) and press **Play (F5)**. The saved place includes all four rooms under `Workspace/HilbertHotel`.
+3. Walk up to a door and use its interaction prompt. Follow the guest ticket at the bottom of the screen.
 
 The place is a development build. It has passed [offline checks](docs/playtest.md) and still needs a Studio playtest. It has no live Roblox listing, purchases, external assets or cloud saves.
 
