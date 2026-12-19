@@ -46,21 +46,21 @@ return function(api, depth, part, sign, accent)
     local exhibit
     if depth==0 then
         -- The concierge is missing. A brass bell still answers.
-        box("Reception",-10,1.8,-1,10,3.55,3.2,wood,M.Wood)
-        box("Counter",-10,3.68,-1,10.6,.32,3.65,gold,M.Metal)
-        box("Kickplate",-10,.35,-1,10.2,.35,3.45,gold,M.Metal)
-        sign(box("Welcome",-10,2,.65,8,1.45,.15,ink),"RECEPTION",accent)
-        box("BellBase",-8,4,-1,2.4,.28,2,ink)
-        exhibit=orb("Bell",-8,4.28,-1,2.1,1.3,1.8,"E7AD56",M.Metal)
-        orb("BellButton",-8,5.04,-1,.56,.28,.55,accent,M.Neon)
-        box("Register",-12,4,-1,2.2,.32,1.7,"803748",M.Fabric)
+        box("Reception",-12,1.8,6,10,3.55,3.2,wood,M.Wood)
+        box("Counter",-12,3.68,6,10.6,.32,3.65,gold,M.Metal)
+        box("Kickplate",-12,.35,6,10.2,.35,3.45,gold,M.Metal)
+        sign(box("Welcome",-12,2,7.65,8,1.45,.15,ink),"RECEPTION",accent)
+        box("BellBase",-10,4,6,2.4,.28,2,ink)
+        exhibit=orb("Bell",-10,4.28,6,2.1,1.3,1.8,"E7AD56",M.Metal)
+        orb("BellButton",-10,5.04,6,.56,.28,.55,accent,M.Neon)
+        box("Register",-14,4,6,2.2,.32,1.7,"803748",M.Fabric)
         for i=0,2 do
             local x=9+i*.3
-            box("Suitcase",x,.89+i*1.65,0,5-i*.6,1.6,2.6,({"84412E","306366","9A5C3C"})[i+1],M.Wood)
+            box("Suitcase",x,.89+i*1.65,6,5-i*.6,1.6,2.6,({"84412E","306366","9A5C3C"})[i+1],M.Wood)
             for _,s in {-1,1} do
-                box("Strap",x+s*1.28,.89+i*1.65,0,.23,1.63,2.66,gold,M.Metal)
+                box("Strap",x+s*1.28,.89+i*1.65,6,.23,1.63,2.66,gold,M.Metal)
             end
-            box("Clasp",x,1+i*1.65,1.34,.62,.35,.12,accent,M.Metal)
+            box("Clasp",x,1+i*1.65,7.34,.62,.35,.12,accent,M.Metal)
         end
         for _,s in {-1,1} do
             lamp(s*18,4)
