@@ -2,6 +2,7 @@
 local M=require(script.Parent:WaitForChild("Jacobi"))
 local register=M.hotel()
 register:admit({a=-.8,b=.156,u=.2,v=.1,n=3,t=60,offset=0})
+local project=require(script.Parent:WaitForChild("JacobiRooms"))(workspace:WaitForChild("HilbertHotel"),register)
 local screen=Instance.new("ScreenGui")
 screen.Name="JacobiRegister"
 screen.ResetOnSpawn=false
@@ -74,7 +75,7 @@ local newer=make(panel,"TextButton","Newer",16,322,108,38,"30314B","Newer")
 local index=make(panel,"TextBox","Room",132,322,126,38,"282A43","0",mint)
 local older=make(panel,"TextButton","Older",266,322,108,38,"30314B","Older")
 local admit=make(panel,"TextButton","Admit",16,370,358,46,mint,"Admit to room 0","141525",17)
-label("Guide",424,"New entries shift older rooms up by one.",lilac,14)
+local guide=label("Guide",424,"New entries shift older rooms up by one.",lilac,14)
 local current,loading=0,false
 local function draft()
     local d={}
@@ -103,6 +104,8 @@ local function paint(selected)
 end
 local function read(r)
     if not r or r%1~=0 or r<0 or r>=register:size() then index.Text=tostring(current) return end
+    local base=project(r)
+    guide.Text=("Gallery 00–03   ·   Register rooms %d–%d"):format(base,base+3)
     current=r
     loading=true
     for k,v in register:read(r).state.input do fields[k].Text=tostring(v) end

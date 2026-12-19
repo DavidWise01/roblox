@@ -27,6 +27,7 @@
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
         "Jacobi": { "$path": "lua/client/Jacobi.luau" },
+        "JacobiRooms": { "$path": "lua/client/JacobiRooms.luau" },
         "JacobiPanel": { "$path": "lua/client/JacobiPanel.client.luau" },
         "HotelHUD": { "$path": "lua/client/HotelHUD.client.luau" }
       }

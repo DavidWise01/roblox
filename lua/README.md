@@ -10,6 +10,7 @@ Roblox uses Luau, a language derived from Lua. This folder is the source of trut
 | [bake.luau](bake.luau) | Build-time room geometry and lobby edit camera |
 | [Hotel.server.luau](server/Hotel.server.luau) | Guest sessions, distance checks, respawn and movement |
 | [Jacobi.luau](client/Jacobi.luau) | GA-009 observations, Jacobi coordinates and immutable register entries |
+| [JacobiRooms.luau](client/JacobiRooms.luau) | Maps four register entries onto the room shells, vaults and lights for each player |
 | [JacobiPanel.client.luau](client/JacobiPanel.client.luau) | Input preview, admission and room history for each player session |
 | [HotelHUD.client.luau](client/HotelHUD.client.luau) | The guest's ticket, status and clue text |
 | [check.luau](tests/check.luau) | Offline route, geometry, compilation and package checks |

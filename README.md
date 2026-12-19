@@ -10,6 +10,10 @@ Open **Jacobi** during play to try [GEOMETRIA GA-009](https://davidwise01.github
 
 Each player starts with one observation and can hold 1,024 per session. Leaving clears the register. The four physical puzzle rooms keep their original numbers.
 
+The four galleries display one page of the register. Admitting a new observation moves the previous architecture from Reception to Endless Stacks, then Night Garden and Mirror Hall. Select register room 4 to see the next page. The marquee shows the register room and observation ID.
+
+In this game, ρ changes wall spacing, λ shapes the vault and G moves the chandelier and colors the lights. Each player sees their own geometry. Doors, exhibits and walkable boundaries stay fixed.
+
 ## HH-002 · The missing guest
 
 ![Reception, Endless Stacks, Night Garden and Mirror Hall](docs/rooms.jpg)
