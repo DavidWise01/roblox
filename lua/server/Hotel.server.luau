@@ -18,7 +18,13 @@ local function join(player)
     guests[player] = guest
     local function place(character)
         local root = character:WaitForChild("HumanoidRootPart", 10)
-        if root and player.Character == character and guests[player] == guest then
+        -- CharacterAdded can fire before Roblox places the rig at the lobby spawn.
+        if not root then return end
+        repeat
+            game:GetService("RunService").Heartbeat:Wait()
+            if player.Character ~= character or guests[player] ~= guest then return end
+        until character:IsDescendantOf(workspace)
+        if root:IsDescendantOf(character) then
             character:PivotTo(rooms[guest.state.room].arrival)
         end
     end

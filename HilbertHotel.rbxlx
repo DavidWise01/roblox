@@ -31,7 +31,13 @@ local function join(player)
     guests[player] = guest
     local function place(character)
         local root = character:WaitForChild("HumanoidRootPart", 10)
-        if root and player.Character == character and guests[player] == guest then
+        -- CharacterAdded can fire before Roblox places the rig at the lobby spawn.
+        if not root then return end
+        repeat
+            game:GetService("RunService").Heartbeat:Wait()
+            if player.Character ~= character or guests[player] ~= guest then return end
+        until character:IsDescendantOf(workspace)
+        if root:IsDescendantOf(character) then
             character:PivotTo(rooms[guest.state.room].arrival)
         end
     end
@@ -245,8 +251,8 @@ screen.Parent = player:WaitForChild("PlayerGui")
 local ticket = Instance.new("Frame")
 ticket.BackgroundColor3 = Color3.fromHex("141525")
 ticket.BackgroundTransparency = .08
-ticket.AnchorPoint = Vector2.new(.5,0)
-ticket.Position = UDim2.new(.5,0,0,6)
+ticket.AnchorPoint = Vector2.new(.5,1)
+ticket.Position = UDim2.new(.5,0,1,-12)
 ticket.Size = UDim2.new(.94,0,0,66)
 ticket.Parent = screen
 local size = Instance.new("UISizeConstraint")
