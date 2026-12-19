@@ -153,6 +153,7 @@ end
 check(prompts==16,"12 entrances and 4 exhibits")
 print(parts,"anchored parts |",prompts,"prompts")
 local scripts = {
+    Jacobi="lua/client/Jacobi.luau", JacobiPanel="lua/client/JacobiPanel.client.luau",
     Hotel="lua/server/Hotel.server.luau", HotelHUD="lua/client/HotelHUD.client.luau",
     Interiors="lua/server/Interiors.luau",
     Rooms="lua/server/Rooms.luau", Route="lua/server/Route.luau",
@@ -167,6 +168,6 @@ for _, obj in place:GetDescendants() do
         found+=1
     end
 end
-check(found==5 and next(scripts)==nil,"source inventory")
+check(found==7 and next(scripts)==nil,"source inventory")
 check(place.Workspace.LobbySpawn:IsA("SpawnLocation"),"lobby spawn")
 print(string.format("PASS | %d checks | %d routes | %d wrong choices | %d doors | %d packaged scripts", checks,routes,misses,count,found))

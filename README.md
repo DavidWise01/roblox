@@ -4,6 +4,12 @@ A Roblox memory game. The hotel remembers every door you take. Can you find your
 
 [Lua folder](lua/) · [Game requirements](docs/requirements.md) · [Studio starter](HilbertHotel.rbxlx)
 
+## Jacobi register
+
+Open **Jacobi** during play to try [GEOMETRIA GA-009](https://davidwise01.github.io/geometria/ga-009.html). Edit the Mandelbrot parameter, Julia seed or Josephson clock to preview the coordinates. Select **Admit to room 0** to save the observation. Earlier entries shift up one room and keep their IDs. Use **Older**, **Newer** or a room number to revisit them.
+
+Each player starts with one observation and can hold 1,024 per session. Leaving clears the register. The four physical puzzle rooms keep their original numbers.
+
 ## HH-002 · The missing guest
 
 ![Reception, Endless Stacks, Night Garden and Mirror Hall](docs/rooms.jpg)
